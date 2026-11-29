@@ -1,5 +1,5 @@
 name: Detect changed components
-description: ""
+description: Detect which components changed in a pull request or push
 
 inputs:
   all:
