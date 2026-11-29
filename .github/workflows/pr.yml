@@ -18,6 +18,30 @@ concurrency:
 
 jobs:
 
+  test-action:
+    runs-on: ubuntu-latest
+    steps:
+      -
+        uses: actions/checkout@v7
+      -
+        name: Run the action from this checkout
+        id: changed
+        uses: ./
+        with:
+          all: 'true'
+      -
+        name: Verify output
+        env:
+          CHANGED: ${{ steps.changed.outputs.changed-components }}
+          BY_TYPE: ${{ steps.changed.outputs.changed-components-by-type }}
+          TYPES: ${{ steps.changed.outputs.changed-component-types }}
+        run: |
+          echo "changed-components=$CHANGED"
+          echo "by-type=$BY_TYPE"
+          echo "types=$TYPES"
+          echo "$CHANGED" | jq -e 'length > 0'
+          echo "$TYPES" | jq -e 'index("github-action") != null'
+
   lint:
     uses: slingshot-pipelines/workflows/.github/workflows/check-github-actions.yml@check-github-actions/v0
     with:
@@ -25,7 +49,9 @@ jobs:
     secrets: inherit
 
   pr-ready:
-    needs: lint
+    needs:
+      - lint
+      - test-action
     runs-on: ubuntu-latest
     steps:
       -
